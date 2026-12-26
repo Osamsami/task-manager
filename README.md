@@ -33,3 +33,9 @@ A simple, vanilla HTML/CSS/JavaScript to-do list app.
 
 ## Author
  by Osam Sami
+
+## Browser storage
+
+The task list stays in the current browser. If saved data is malformed or the browser blocks storage, a notice explains that edits last for the current page only. The app leaves unreadable saved data untouched.
+
+Run `node test-storage.js` to check saving, loading, malformed entries, denied access and quota failures with browser test doubles.
