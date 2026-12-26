@@ -29,3 +29,6 @@ jobs:
 
       - name: Show latest commits
         run: git log --oneline -5
+
+      - name: Check task persistence and storage errors
+        run: node test-storage.js

@@ -4,8 +4,20 @@ const addButton = document.getElementById('addButton');
 const taskList = document.getElementById('taskList');
 const themeToggleBtn = document.getElementById('themeToggle');
 
+// Keep unreadable data intact when browser storage is unavailable.
+let sessionOnly = false;
+
+function useSessionOnly() {
+    sessionOnly = true;
+    const notice = document.createElement('p');
+    notice.setAttribute('role', 'status');
+    notice.textContent = 'Storage unavailable or invalid. Changes will last only until you reload.';
+    taskList.before(notice);
+}
+
 // Save tasks to localStorage
 function saveTasks() {
+    if (sessionOnly) return;
     const tasks = [];
     taskList.querySelectorAll('li').forEach(li => {
         tasks.push({
@@ -13,7 +25,11 @@ function saveTasks() {
             completed: li.classList.contains('completed')
         });
     });
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    try {
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    } catch {
+        useSessionOnly();
+    }
 }
 
 // Create and append a task element
@@ -74,7 +90,20 @@ function addTask() {
 
 // Load tasks from localStorage
 function loadTasks() {
-    const saved = JSON.parse(localStorage.getItem('tasks')) || [];
+    let saved;
+    try {
+        saved = JSON.parse(localStorage.getItem('tasks') ?? '[]');
+    } catch {
+        useSessionOnly();
+        return;
+    }
+
+    if (!Array.isArray(saved) || !saved.every(task =>
+        task && typeof task.text === 'string' && typeof task.completed === 'boolean'
+    )) {
+        useSessionOnly();
+        return;
+    }
     saved.forEach(task => createTaskElement(task.text, task.completed));
     filterTasks();
 }
